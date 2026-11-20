@@ -1,11 +1,4 @@
-import express from 'express'
+import usersRouter from '../models/users/users.routes.js'
 
-const router = express.Router();
-
-/* GET users listing. */
-router.get('/', (req, res, _next) => {
-  res.send('<h1 style="color: red;">LISTA DE AMIGOS</h1>');
-});
-
-//module.exports = router;
-export default router;
+//Exportando el enrutador
+export default usersRouter;
