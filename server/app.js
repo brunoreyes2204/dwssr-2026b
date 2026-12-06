@@ -1,71 +1,74 @@
-//Función para manejar errores de la aplicación
+// Funcion para manejar errores en la aplicacion
 import createError from 'http-errors';
-//Importar el framework Express
+// Importar el framework express
 import express from 'express';
-//Importa módulos para manejar rutas
+// Importa modulos para manejar rutas
 import path, { dirname } from 'node:path';
-//Importar módulos para manejar cookis
+// Importa modulos para manejar cookies
 import cookieParser from 'cookie-parser';
-//Importar módulos para manejar logs
+// Importa modulos para manejar logs
 import morgan from 'morgan';
-//Imports para crear dirname 
+// Imports para crear Dirname
 import { fileURLToPath } from 'node:url';
 
-
-//Se importan las rutas de la aplicación 
- 
-import indexRouter from '#routes/index.js';
-// eslint-disable-next-line import-x/no-rename-default
+// Importar las rutas de la aplicacion
+import { homeRouter, diagRouter } from '#routes/index.js'
 import usersRouter from '#routes/users.js';
-//importando la función de configuración de hbs
+
+// Importando la funcion de configuracion de Hbs
 import configureHandlebars from './lib/handlebars.js';
-//Importando la configuracion de Winston logger
+
+// Importando la configuracion de winston logger
 import logger from './lib/winston.js';
 
-
-//Creando variables de rutas
+// Creando la variables de rutas
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-//Se crea la aplicación Express
-logger.info("🔨Creando backend")
+// Crear la aplicacion express
+logger.info('🔨 Creando backend');
 const app = express();
 
 // Configurar el motor de vistas con hbs
-configureHandlebars(app)
+configureHandlebars(app);
 
-//Configuración de middlewares para manejar solicitudes HTTP
+// Configurar middlewares de la aplicacion
 app.use(
-  morgan('dev',{
-    stream : {
-      write:(msg)=>logger.info(msg.trim())
-     }
+  morgan('dev', {
+    stream: {
+      write: (msg) => logger.info(msg.trim()),
+    },
   }),
 );
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 
-//Archivos estáticos para producción
-if(process.env.NODE_ENV === 'production') {
+// Archivos estaticos para produccion
+if (process.env.NODE_ENV === 'production') {
   app.use(express.static(path.join(__dirname, '..', 'dist')));
 }
-//Configuración de la carpeta pública para servir archivos estáticos
-logger.info('🔨 Creando servidor de archivos estáticos');
+
+// Configurar la carpeta de archivos estaticos
+logger.info('🔨 Creando servidor de Archivos Estáticos');
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-//Registramos las rutas de la aplicación
-logger.info('🛣️Registrando rutas')
-app.use('/', indexRouter);
+// Registramos las rutas de la aplicacion
+logger.info('🛣️ Registrando rutas');
+app.use('/', homeRouter);
+// Se enruta solo si estamos en modo dev
+if (process.env.NODE_ENV !== 'production') {
+  app.use("/", diagRouter);
+}
 app.use('/users', usersRouter);
 
-// catch 404 and forward to error handler
+// Capturamos errores 404 y los enviamos al manejador de errores
 app.use((req, res, next) => {
   next(createError(404));
 });
 
-// error handler
-
+// Manejador de errores
 app.use((err, req, res, _next) => {
   // set locals, only providing error in development
   res.locals.message = err.message;
@@ -79,5 +82,5 @@ app.use((err, req, res, _next) => {
   res.render('error');
 });
 
-//module.exports = app;
+// module.exports = app;
 export default app;
