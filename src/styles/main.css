@@ -1,14 +1,7 @@
 @import "tailwindcss";
-/*
-linea que informa a tailwind  donde estan 
-las vistas de nuestra app
-*/
+/* Establece la fuente de las clases */
 @source "../../server/views/**/*.hbs";
-
-
-
-
-body{
-    padding: 50px;
-    font: 50px "Lucida Grande", Helvetica, Arial, sans-serif;
+/* Importa el plugin de DaisyUI */
+@plugin "daisyui" {
+  themes: emerald --default, dark --prefersdark, cupcake;
 }
